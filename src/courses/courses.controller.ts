@@ -1,37 +1,40 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Put, Res } from '@nestjs/common';
 import path from 'path';
 import { CoursesService } from './courses.service';
 
 @Controller('courses')
 export class CoursesController {
 
-    //constructor(private readonly courseService: CoursesService) {}
+    
     constructor(private readonly courseService: CoursesService) {}
 
     @Get()
-    findAll(@Res() response){
+    findAll(){
         //this.courseService
-        return response.status(200).json({message: 'Listagem de cursos'});
+        //return response.status(200).json({message: 'Listagem de cursos'});
+        return this.courseService.findAll();
     }
 
-    @Get(':id/:name')
+    @Get(':id')
     findOne(
-        @Param('id') id: string, @Param('name') name: string){
-        return `Listagem do curso com ID: ${id} e o nome do curso ${name}`;
+        @Param('id') id: number){
+        return this.courseService.findOne(+id);
     }
 
     @Post()
     create(@Body() body){
-        return body; 
+        return this.courseService.create(body); 
     }
 
-    @Patch()
-    update(@Param('id') id: string){
-        return `Atualização do curso ${id}`;
+    @Put(':id')
+    update(@Param('id') id: number, @Body() body){
+        return this.courseService.update(+id, body);
     }
 
-    @Delete('id')
-    remove(@Param('id') id: string){
-        return;
+    //HttpCode(HttpStatus.NO_CONTENT)
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @Delete(':id')
+    remove(@Param('id') id: number){
+        return this.courseService.remove(+id);
     }
 }
